@@ -41,12 +41,25 @@ describe('App', () => {
     render(App, { props: { session: new Session(100), analyse } })
     await click('Against the computer', 'radio')
     await click('Move second', 'radio')
+    await click(/^Runner/, 'radio')
     await click('Start')
     expect(screen.getByRole('status').textContent).toContain('Computer is thinking')
 
     await vi.advanceTimersByTimeAsync(100)
     expect(screen.getByRole('status').textContent).toContain('Your turn')
     expect(screen.getByLabelText('Cell e2, Computer')).toBeTruthy()
+  })
+
+  it('handicaps the computer, and remembers the choice', async () => {
+    render(App, { props: { analyse } })
+    await click('Against the computer', 'radio')
+    await fireEvent.change(screen.getByRole('combobox', { name: "Computer's walls" }), { target: { selectedIndex: 0 } })
+    await click('Start')
+    expect(screen.getByLabelText('You: 10 walls left')).toBeTruthy()
+    expect(screen.getByLabelText('Computer: 3 walls left')).toBeTruthy()
+
+    await click('New game')
+    expect((screen.getByRole('combobox', { name: "Computer's walls" }) as HTMLSelectElement).selectedIndex).toBe(0)
   })
 
   it('shows the evaluation and each shortest path, and can hide them', async () => {

@@ -61,6 +61,13 @@ describe('Session', () => {
     expect(s.inputEnabled).toBe(true)
   })
 
+  it.each([0, 1] as const)('gives only the AI fewer walls when the human is player %i', (humanSide) => {
+    const s = session()
+    s.start({ mode: 'ai', humanSide, agent: shortestPath, aiWalls: 3 })
+    expect(s.game!.wallsLeft[humanSide]).toBe(10)
+    expect(s.game!.wallsLeft[1 - humanSide]).toBe(3)
+  })
+
   it('drops a pending AI move when a new game starts', async () => {
     const s = vsAi(1)
     s.start({ mode: '2p' })

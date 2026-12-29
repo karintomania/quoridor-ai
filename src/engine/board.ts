@@ -2,13 +2,17 @@ import type { Cell, GameState, Player, Wall } from './types'
 
 export const SIZE = 9
 export const WALLS_PER_PLAYER = 10
+/** The fewest walls a handicapped player can be given. */
+export const MIN_WALLS = 3
 export const GOAL_ROW: readonly [number, number] = [0, SIZE - 1]
 
-export function createGame(): GameState {
+export function createGame(
+  wallsLeft: readonly [number, number] = [WALLS_PER_PLAYER, WALLS_PER_PLAYER],
+): GameState {
   return {
     pawns: [{ row: SIZE - 1, col: 4 }, { row: 0, col: 4 }],
     walls: [],
-    wallsLeft: [WALLS_PER_PLAYER, WALLS_PER_PLAYER],
+    wallsLeft,
     turn: 0,
     winner: null,
   }

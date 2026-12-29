@@ -1,5 +1,6 @@
 <script lang="ts">
   import { agents } from '../ai/registry'
+  import { MIN_WALLS, WALLS_PER_PLAYER } from '../engine/board'
   import type { Player } from '../engine/types'
   import type { Settings } from './session.svelte'
 
@@ -11,11 +12,13 @@
   let mode = $state(last.mode)
   let side = $state<Player>(last.mode === 'ai' ? last.humanSide : 0)
   let agentId = $state(last.mode === 'ai' ? last.agent.id : agents[0].id)
+  let aiWalls = $state((last.mode === 'ai' && last.aiWalls) || WALLS_PER_PLAYER)
+  const wallChoices = Array.from({ length: WALLS_PER_PLAYER - MIN_WALLS + 1 }, (_, i) => MIN_WALLS + i)
 
   function submit(event: SubmitEvent) {
     event.preventDefault()
     const agent = agents.find((a) => a.id === agentId)!
-    onstart(mode === '2p' ? { mode } : { mode, humanSide: side, agent })
+    onstart(mode === '2p' ? { mode } : { mode, humanSide: side, agent, aiWalls })
   }
 </script>
 
@@ -45,6 +48,18 @@
         {/each}
       </fieldset>
     {/if}
+
+    <fieldset>
+      <legend>Handicap</legend>
+      <label>
+        Computer's walls
+        <select bind:value={aiWalls}>
+          {#each wallChoices as count (count)}
+            <option value={count}>{count}</option>
+          {/each}
+        </select>
+      </label>
+    </fieldset>
   {/if}
 
   <button type="submit">Start</button>
@@ -81,6 +96,11 @@
     gap: 0.5rem;
     min-height: 2.5rem;
     cursor: pointer;
+  }
+
+  select {
+    font: inherit;
+    padding: 0.25rem 0.5rem;
   }
 
   .strength {

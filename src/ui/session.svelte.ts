@@ -1,15 +1,19 @@
 import type { Agent } from '../ai/agent'
-import { createGame } from '../engine/board'
+import { agents } from '../ai/registry'
+import { createGame, other, WALLS_PER_PLAYER } from '../engine/board'
 import { applyMove, isLegal } from '../engine/game'
 import type { GameState, Move, Player } from '../engine/types'
 
-export type Settings = { mode: '2p' } | { mode: 'ai'; humanSide: Player; agent: Agent }
+export type Settings =
+  | { mode: '2p' }
+  /** `aiWalls` is the computer's handicap: it gets the full set if left out. */
+  | { mode: 'ai'; humanSide: Player; agent: Agent; aiWalls?: number }
 
 /** One screen's worth of play: which game is on, and who moves next. */
 export class Session {
   // Game states are immutable, so they are only ever replaced.
   game = $state.raw<GameState | null>(null)
-  settings = $state.raw<Settings>({ mode: '2p' })
+  settings = $state.raw<Settings>({ mode: 'ai', humanSide: 0, agent: agents[0] })
   error = $state<string | null>(null)
 
   /** Bumped whenever the game changes hands, to discard late AI answers. */
@@ -34,7 +38,9 @@ export class Session {
   start(settings: Settings): void {
     this.reset()
     this.settings = settings
-    this.game = createGame()
+    const walls: [number, number] = [WALLS_PER_PLAYER, WALLS_PER_PLAYER]
+    if (settings.mode === 'ai') walls[other(settings.humanSide)] = settings.aiWalls ?? WALLS_PER_PLAYER
+    this.game = createGame(walls)
     this.#scheduleAi()
   }
 

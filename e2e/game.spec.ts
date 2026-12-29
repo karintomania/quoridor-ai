@@ -21,6 +21,8 @@ async function start(page: Page, mode: '2 players' | 'Against the computer', sid
   await page.goto('/')
   await page.getByRole('radio', { name: mode }).check()
   if (side) await page.getByRole('radio', { name: side }).check()
+  // The Runner's moves are predictable.
+  if (mode === 'Against the computer') await page.getByRole('radio', { name: /^Runner/ }).check()
   await page.getByRole('button', { name: 'Start' }).click()
 }
 
@@ -60,6 +62,7 @@ test('works offline after the first load', async ({ page, context }) => {
   await context.setOffline(true)
   await page.reload()
 
+  await page.getByRole('radio', { name: '2 players' }).check()
   await page.getByRole('button', { name: 'Start' }).click()
   await cell(page, 'e2').click()
   await expect(page.getByRole('status')).toHaveText('Player 2 to move')
@@ -72,8 +75,7 @@ test('the minimax opponent searches in its worker, even offline', async ({ page,
   await context.setOffline(true)
   await page.reload()
 
-  await page.getByRole('radio', { name: 'Against the computer' }).check()
-  await page.getByRole('radio', { name: 'Strategist Strong' }).check()
+  // The default opponent: the Strategist.
   await page.getByRole('button', { name: 'Start' }).click()
   await cell(page, 'e2').click()
   await expect(page.getByRole('status')).toHaveText('Computer is thinking…')

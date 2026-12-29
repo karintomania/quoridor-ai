@@ -5,6 +5,9 @@
 A Quoridor board game that runs in the browser and works offline. Play against a friend on one
 device, or against the computer.
 
+If the computer is too strong, give it a handicap on the setup screen: it can start with anywhere from
+3 to 10 walls, while you always have 10.
+
 The Analysis pane, during a game, shows who is ahead (in pawn steps, from a one second search) and
 each player's shortest path, which is also drawn on the board. The "Show analysis" checkbox under the
 board hides both.
