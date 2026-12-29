@@ -5,6 +5,7 @@ import type { Agent } from './agent'
 export const minimax: Agent = {
   id: 'minimax',
   name: 'Strategist',
+  strength: 'Strong',
 
   chooseMove(state, history) {
     // One worker per move: nothing carries over, and an abandoned game's search

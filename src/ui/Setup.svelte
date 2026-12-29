@@ -34,14 +34,16 @@
     </fieldset>
 
     {#if agents.length > 1}
-      <label>
-        Opponent
-        <select bind:value={agentId}>
-          {#each agents as agent (agent.id)}
-            <option value={agent.id}>{agent.name}</option>
-          {/each}
-        </select>
-      </label>
+      <fieldset>
+        <legend>Opponent</legend>
+        {#each agents as agent (agent.id)}
+          <label>
+            <input type="radio" bind:group={agentId} value={agent.id} />
+            {agent.name}
+            <span class="strength">{agent.strength}</span>
+          </label>
+        {/each}
+      </fieldset>
     {/if}
   {/if}
 
@@ -79,6 +81,11 @@
     gap: 0.5rem;
     min-height: 2.5rem;
     cursor: pointer;
+  }
+
+  .strength {
+    color: var(--muted);
+    font-size: 0.875rem;
   }
 
   p {

@@ -8,5 +8,7 @@ import type { GameState, Move } from '../engine/types'
 export interface Agent {
   readonly id: string
   readonly name: string
+  /** Shown beside the name when the player picks an opponent. */
+  readonly strength: 'Weak' | 'Strong'
   chooseMove(state: GameState, history?: readonly GameState[]): Promise<Move>
 }

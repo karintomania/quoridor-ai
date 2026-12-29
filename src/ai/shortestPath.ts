@@ -8,6 +8,7 @@ import type { Agent } from './agent'
 export const shortestPath: Agent = {
   id: 'shortest-path',
   name: 'Runner',
+  strength: 'Weak',
 
   async chooseMove(state) {
     const distance = (cell: (typeof state.pawns)[number]) =>

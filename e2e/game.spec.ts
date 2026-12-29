@@ -73,7 +73,7 @@ test('the minimax opponent searches in its worker, even offline', async ({ page,
   await page.reload()
 
   await page.getByRole('radio', { name: 'Against the computer' }).check()
-  await page.getByRole('combobox', { name: 'Opponent' }).selectOption('Strategist')
+  await page.getByRole('radio', { name: 'Strategist Strong' }).check()
   await page.getByRole('button', { name: 'Start' }).click()
   await cell(page, 'e2').click()
   await expect(page.getByRole('status')).toHaveText('Computer is thinking…')

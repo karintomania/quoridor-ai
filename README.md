@@ -54,6 +54,7 @@ pnpm test:e2e                             # builds, then tests in a browser, off
    export const myAgent: Agent = {
      id: 'my-agent',
      name: 'My agent',
+     strength: 'Weak', // or 'Strong'; shown in the opponent picker
      async chooseMove(state) {
        return legalMoves(state)[0]
      },

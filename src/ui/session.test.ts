@@ -71,7 +71,7 @@ describe('Session', () => {
 
   it('drops an AI answer that arrives after returning to setup', async () => {
     let answer!: (move: Move) => void
-    const slow: Agent = { id: 'slow', name: 'Slow', chooseMove: () => new Promise((r) => (answer = r)) }
+    const slow: Agent = { id: 'slow', name: 'Slow', strength: 'Weak', chooseMove: () => new Promise((r) => (answer = r)) }
     const s = vsAi(1, slow)
     await vi.advanceTimersByTimeAsync(DELAY)
     s.reset()
@@ -81,7 +81,7 @@ describe('Session', () => {
   })
 
   it('reports an AI that fails', async () => {
-    const broken: Agent = { id: 'x', name: 'X', chooseMove: () => Promise.reject(new Error('boom')) }
+    const broken: Agent = { id: 'x', name: 'X', strength: 'Weak', chooseMove: () => Promise.reject(new Error('boom')) }
     const s = vsAi(1, broken)
     await vi.advanceTimersByTimeAsync(DELAY)
     expect(s.error).toMatch('boom')
