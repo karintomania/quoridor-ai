@@ -1,20 +1,31 @@
-import type { Move } from '../engine/types'
+import type { GameState } from '../engine/types'
 import type { Agent } from './agent'
+import type { SearchResult } from './minimax/search'
 
-/** Looks several moves ahead: minimax with alpha-beta pruning, in a Web Worker. */
+/**
+ * Searches a position in a Web Worker. One worker per search: nothing carries
+ * over, and an abandoned search cannot hold up the next one.
+ */
+export function analyse(
+  state: GameState,
+  { history, signal }: { history?: readonly GameState[]; signal?: AbortSignal } = {},
+): Promise<SearchResult> {
+  const worker = new Worker(new URL('./minimax/worker.ts', import.meta.url), { type: 'module' })
+  return new Promise<SearchResult>((resolve, reject) => {
+    worker.onmessage = ({ data }: MessageEvent<SearchResult>) => resolve(data)
+    worker.onerror = (event) => reject(new Error(event.message || 'the search failed to start'))
+    signal?.addEventListener('abort', () => reject(signal.reason))
+    worker.postMessage({ state, history })
+  }).finally(() => worker.terminate())
+}
+
+/** Looks several moves ahead: minimax with alpha-beta pruning. */
 export const minimax: Agent = {
   id: 'minimax',
   name: 'Strategist',
   strength: 'Strong',
 
-  chooseMove(state, history) {
-    // One worker per move: nothing carries over, and an abandoned game's search
-    // cannot hold up the next one's.
-    const worker = new Worker(new URL('./minimax/worker.ts', import.meta.url), { type: 'module' })
-    return new Promise<Move>((resolve, reject) => {
-      worker.onmessage = ({ data }: MessageEvent<Move>) => resolve(data)
-      worker.onerror = (event) => reject(new Error(event.message || 'the search failed to start'))
-      worker.postMessage({ state, history })
-    }).finally(() => worker.terminate())
+  async chooseMove(state, history) {
+    return (await analyse(state, { history })).move
   },
 }

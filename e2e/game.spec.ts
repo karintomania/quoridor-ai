@@ -79,4 +79,5 @@ test('the minimax opponent searches in its worker, even offline', async ({ page,
   await expect(page.getByRole('status')).toHaveText('Computer is thinking…')
   await expect(page.getByRole('status')).toHaveText('Your turn')
   await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.getByTestId('evaluation')).toBeVisible()
 })

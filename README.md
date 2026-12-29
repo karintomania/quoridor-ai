@@ -5,6 +5,9 @@
 A Quoridor board game that runs in the browser and works offline. Play against a friend on one
 device, or against the computer.
 
+The Analysis pane, during a game, shows who is ahead (in pawn steps, from a one second search) and
+each player's shortest path. The button under the board hides it.
+
 ## Run
 
 Needs Node and pnpm.

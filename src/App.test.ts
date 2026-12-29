@@ -1,17 +1,20 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { search } from './ai/minimax/search'
 import App from './App.svelte'
+import type { Analyse } from './ui/Analysis.svelte'
 import { Session } from './ui/session.svelte'
 
 afterEach(() => vi.useRealTimers())
 
 const click = (name: string | RegExp, role = 'button') => fireEvent.click(screen.getByRole(role, { name }))
 const move = (cell: string) => click(`Cell ${cell}, move here`)
+const analyse: Analyse = async (state) => search(state, { maxDepth: 1 })
 
 describe('App', () => {
   it('plays a two player game to the winner screen and back', async () => {
-    render(App)
+    render(App, { props: { analyse } })
     await click('2 players', 'radio')
     await click('Start')
     expect(screen.getByRole('status').textContent).toContain('Player 1 to move')
@@ -35,7 +38,7 @@ describe('App', () => {
 
   it('plays against the computer moving second', async () => {
     vi.useFakeTimers()
-    render(App, { session: new Session(100) })
+    render(App, { props: { session: new Session(100), analyse } })
     await click('Against the computer', 'radio')
     await click('Move second', 'radio')
     await click('Start')
@@ -44,5 +47,22 @@ describe('App', () => {
     await vi.advanceTimersByTimeAsync(100)
     expect(screen.getByRole('status').textContent).toContain('Your turn')
     expect(screen.getByLabelText('Cell e2, Computer')).toBeTruthy()
+  })
+
+  it('shows the evaluation and each shortest path, and can hide them', async () => {
+    render(App, { props: { analyse } })
+    await click('2 players', 'radio')
+    await click('Start')
+
+    expect(screen.getByTestId('route-0').textContent).toContain('8 steps')
+    expect((await screen.findByTestId('evaluation')).textContent).toContain('Player 1 is ahead')
+
+    // Player 2 walls off the square in front of player 1, who must go around.
+    await move('e2')
+    await click('Horizontal wall e2')
+    expect(screen.getByTestId('route-0').textContent).toContain('8 steps')
+
+    await click('Analysis')
+    expect(screen.queryByRole('complementary')).toBeNull()
   })
 })
