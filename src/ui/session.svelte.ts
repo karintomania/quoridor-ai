@@ -1,0 +1,78 @@
+import type { Agent } from '../ai/agent'
+import { createGame } from '../engine/board'
+import { applyMove, isLegal } from '../engine/game'
+import type { GameState, Move, Player } from '../engine/types'
+
+export type Settings = { mode: '2p' } | { mode: 'ai'; humanSide: Player; agent: Agent }
+
+/** One screen's worth of play: which game is on, and who moves next. */
+export class Session {
+  // Game states are immutable, so they are only ever replaced.
+  game = $state.raw<GameState | null>(null)
+  settings = $state.raw<Settings>({ mode: '2p' })
+  error = $state<string | null>(null)
+
+  /** Bumped whenever the game changes hands, to discard late AI answers. */
+  #generation = 0
+  /** The positions before the current one, oldest first. */
+  #history: GameState[] = []
+  #timer: ReturnType<typeof setTimeout> | undefined
+
+  constructor(private readonly aiDelayMs = 500) {}
+
+  get inputEnabled(): boolean {
+    const { game, settings } = this
+    if (!game || game.winner !== null) return false
+    return settings.mode === '2p' || game.turn === settings.humanSide
+  }
+
+  /** The human's pawn belongs at the bottom; player 0 starts there. */
+  get flipped(): boolean {
+    return this.settings.mode === 'ai' && this.settings.humanSide === 1
+  }
+
+  start(settings: Settings): void {
+    this.reset()
+    this.settings = settings
+    this.game = createGame()
+    this.#scheduleAi()
+  }
+
+  /** Back to the setup screen. */
+  reset(): void {
+    this.#generation++
+    clearTimeout(this.#timer)
+    this.game = null
+    this.#history = []
+    this.error = null
+  }
+
+  /** A move made by a human. Ignored if it is illegal or not their turn. */
+  play(move: Move): void {
+    if (!this.inputEnabled || !isLegal(this.game!, move)) return
+    this.#advance(this.game!, move)
+  }
+
+  #advance(from: GameState, move: Move): void {
+    this.#history.push(from)
+    this.game = applyMove(from, move)
+    this.#scheduleAi()
+  }
+
+  #scheduleAi(): void {
+    const { settings, game } = this
+    if (settings.mode !== 'ai' || !game || game.winner !== null || this.inputEnabled) return
+
+    const generation = this.#generation
+    this.#timer = setTimeout(async () => {
+      try {
+        const move = await settings.agent.chooseMove(game, this.#history)
+        if (generation !== this.#generation) return
+        this.#advance(game, move)
+      } catch (cause) {
+        if (generation !== this.#generation) return
+        this.error = `${settings.agent.name} could not move: ${cause instanceof Error ? cause.message : cause}`
+      }
+    }, this.aiDelayMs)
+  }
+}

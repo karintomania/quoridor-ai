@@ -1,0 +1,48 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f4ee, #16181d);
+  --text: light-dark(#1d1f23, #eceae6);
+  --muted: light-dark(#5f6269, #a3a6ad);
+  --border: light-dark(#d9d3c7, #353943);
+  --board: light-dark(#cdbfa6, #2b2f38);
+  --cell: light-dark(#f4ecdc, #454b57);
+  --cell-hover: light-dark(#fffaf0, #5b6372);
+  --wall: light-dark(#5a3d22, #e2bd84);
+  --invalid: light-dark(#c62828, #ff6b6b);
+  --player-0: light-dark(#1f6fd1, #58a6ff);
+  --player-1: light-dark(#d9621e, #ff9557);
+  --pawn-edge: light-dark(#ffffff, #16181d);
+
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+button {
+  font: inherit;
+  min-height: 2.5rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--cell);
+  color: var(--text);
+  cursor: pointer;
+}
+
+button[type='submit'] {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+}

@@ -1,0 +1,67 @@
+# Quoridor
+
+A Quoridor board game that runs in the browser and works offline. Play against a friend on one
+device, or against the computer.
+
+## Run
+
+Needs Node and pnpm.
+
+```sh
+pnpm install
+pnpm dev                      # development server
+pnpm build && pnpm preview    # production build, at http://localhost:4173
+```
+
+Offline play and installing only work with the production build, since `pnpm dev` has no service
+worker.
+
+## Install
+
+Open the preview URL once, then:
+
+- **Chrome or Edge (desktop):** the install icon in the address bar.
+- **Safari (macOS):** File → Add to Dock.
+- **Phone:** Share → Add to Home Screen (iOS), or the browser menu → Install app (Android).
+
+A phone needs the app served over HTTPS; `localhost` only counts on the computer itself. Once
+installed it needs no network. When a newer build is served, the app offers to reload.
+
+## Test
+
+```sh
+pnpm test                                 # engine, AI, session and component tests
+pnpm check                                # type check
+pnpm exec playwright install chromium     # first time only
+pnpm test:e2e                             # builds, then tests in a browser, offline included
+```
+
+`pnpm icons` regenerates the app icons from `public/icon.svg`.
+
+## Layout
+
+- `src/engine`: the rules, in plain TypeScript. Game states are immutable.
+- `src/ai`: computer opponents. Runner follows its shortest path; Strategist (`minimax`) searches ahead
+  for a second per move, using alpha-beta pruning.
+- `src/ui`: Svelte components and the turn flow (`session.svelte.ts`).
+- `e2e`: browser tests.
+
+## Adding an AI
+
+1. Add a file in `src/ai` that exports an `Agent` (see `agent.ts`):
+
+   ```ts
+   export const myAgent: Agent = {
+     id: 'my-agent',
+     name: 'My agent',
+     async chooseMove(state) {
+       return legalMoves(state)[0]
+     },
+   }
+   ```
+
+2. Add it to the list in `src/ai/registry.ts`. It then appears in the opponent picker on the
+   setup screen.
+
+A slow search should run in a Web Worker behind `chooseMove`, so the screen stays responsive. See
+`minimax.ts` for an example.
