@@ -1,5 +1,7 @@
 # Quoridor
 
+**Play it here: <https://karintomania.github.io/quoridor-ai/>**
+
 A Quoridor board game that runs in the browser and works offline. Play against a friend on one
 device, or against the computer.
 
