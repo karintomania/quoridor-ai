@@ -62,7 +62,12 @@ describe('App', () => {
     await click('Horizontal wall e2')
     expect(screen.getByTestId('route-0').textContent).toContain('8 steps')
 
-    await click('Analysis')
+    await click('Show analysis', 'checkbox')
     expect(screen.queryByRole('complementary')).toBeNull()
+    expect(screen.queryByTestId('path-0')).toBeNull()
+
+    await click('Show analysis', 'checkbox')
+    expect(screen.getByRole('complementary')).toBeTruthy()
+    expect(screen.getByTestId('path-0')).toBeTruthy()
   })
 })

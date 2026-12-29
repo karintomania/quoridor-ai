@@ -89,6 +89,13 @@ describe('Board', () => {
     expect(onmove).not.toHaveBeenCalled()
   })
 
+  it('draws a line along each path it is given', () => {
+    setup({ paths: [[{ row: 8, col: 4 }, { row: 7, col: 4 }], [{ row: 0, col: 4 }, { row: 1, col: 4 }]] })
+    const points = (player: number) => screen.getByTestId(`path-${player}`).getAttribute('points')!.split(' ')
+    expect(points(0)).toHaveLength(2)
+    expect(points(0)[0]).not.toBe(points(1)[0])
+  })
+
   it('turns the board around when flipped', () => {
     const y = (name: string) => Number(screen.getByLabelText(name).getAttribute('y'))
     setup({ flipped: true })

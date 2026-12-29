@@ -10,10 +10,12 @@
     /** Draw player 1's side at the bottom. */
     flipped: boolean
     interactive: boolean
+    /** Each player's route to their goal row, drawn under the pawns. */
+    paths?: readonly (readonly Cell[])[]
     onmove: (move: Move) => void
   }
 
-  let { state: game, names, flipped, interactive, onmove }: Props = $props()
+  let { state: game, names, flipped, interactive, paths = [], onmove }: Props = $props()
 
   // Geometry in SVG units. The gaps between cells hold the walls.
   const CELL = 9.5
@@ -72,6 +74,12 @@
   /** Centre of the intersection a wall sits on. */
   const centre = (index: number) => view(index, SIZE - 2) * PITCH + CELL + GAP / 2
 
+  /** Each player's line runs a little off centre, so that shared stretches show both. */
+  const route = (path: readonly Cell[], player: number) => {
+    const offset = CELL / 2 + (player === 0 ? -1 : 1)
+    return path.map(({ row, col }) => `${x(col) + offset},${y(row) + offset}`).join(' ')
+  }
+
   function wallRect({ row, col, orientation }: Wall) {
     const long = { x: centre(col) - WALL / 2, y: centre(row) - GAP / 2, width: WALL, height: GAP }
     const tall = { x: centre(col) - GAP / 2, y: centre(row) - WALL / 2, width: GAP, height: WALL }
@@ -126,6 +134,10 @@
     {#if target}
       <circle class="hint turn-{game.turn}" cx={x(cell.col) + CELL / 2} cy={y(cell.row) + CELL / 2} r="1.6" />
     {/if}
+  {/each}
+
+  {#each paths as path, player (player)}
+    <polyline class="route player-{player}" data-testid="path-{player}" points={route(path, player)} />
   {/each}
 
   {#each game.pawns as pawn, player (player)}
@@ -235,6 +247,25 @@
 
   .player-1 {
     fill: var(--player-1);
+  }
+
+  /* After the player colours, which would otherwise fill the line's corners. */
+  .route {
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  .route.player-0 {
+    stroke: var(--player-0);
+    fill: none;
+  }
+
+  .route.player-1 {
+    stroke: var(--player-1);
+    fill: none;
   }
 
   .wall {

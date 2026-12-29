@@ -54,6 +54,7 @@
           {names}
           flipped={session.flipped}
           interactive={session.inputEnabled}
+          paths={analysing ? paths : []}
           onmove={(move) => session.play(move)}
         />
         {#if result}
@@ -65,9 +66,10 @@
           </div>
         {/if}
       </div>
-      <button type="button" class="toggle" aria-pressed={analysing} onclick={() => (analysing = !analysing)}>
-        Analysis
-      </button>
+      <label class="toggle">
+        <input type="checkbox" bind:checked={analysing} />
+        Show analysis
+      </label>
     {/if}
   </div>
 
@@ -111,12 +113,14 @@
   }
 
   .toggle {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: max-content;
+    min-height: 2.5rem;
     margin: 0.25rem auto 0;
-  }
-
-  .toggle[aria-pressed='true'] {
-    border-color: var(--text);
+    cursor: pointer;
   }
 
   h1 {
