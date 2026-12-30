@@ -44,7 +44,14 @@
     {#if !game}
       <Setup initial={session.settings} onstart={(settings) => session.start(settings)} />
     {:else}
-      <Status state={game} {names} {headline} onnewgame={() => session.reset()} />
+      <Status
+        state={game}
+        {names}
+        {headline}
+        onnewgame={() => session.reset()}
+        onundo={session.settings.mode === 'ai' ? () => session.undo() : undefined}
+        canUndo={session.undosLeft > 0}
+      />
       {#if session.error}
         <p role="alert">{session.error}</p>
       {/if}

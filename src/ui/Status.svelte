@@ -6,14 +6,22 @@
     names: readonly [string, string]
     headline: string
     onnewgame: () => void
+    /** Leave out to hide the undo button. */
+    onundo?: () => void
+    canUndo?: boolean
   }
 
-  let { state: game, names, headline, onnewgame }: Props = $props()
+  let { state: game, names, headline, onnewgame, onundo, canUndo = false }: Props = $props()
 </script>
 
 <header>
   <p role="status">{headline}</p>
-  <button type="button" onclick={onnewgame}>New game</button>
+  <div class="actions">
+    {#if onundo}
+      <button type="button" disabled={!canUndo} onclick={onundo}>Undo</button>
+    {/if}
+    <button type="button" onclick={onnewgame}>New game</button>
+  </div>
 </header>
 
 <ul>
@@ -34,6 +42,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
+  }
+
+  .actions {
+    display: flex;
     gap: 0.5rem;
   }
 

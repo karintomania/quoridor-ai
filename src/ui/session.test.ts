@@ -107,4 +107,62 @@ describe('Session', () => {
     expect(s.inputEnabled).toBe(false)
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  describe('undo', () => {
+    const turn = async (s: Session, move: Move) => {
+      s.play(move)
+      await vi.advanceTimersByTimeAsync(DELAY)
+    }
+
+    it("takes back the human's move and the reply", async () => {
+      const s = vsAi(0)
+      const start = s.game
+      expect(s.undosLeft).toBe(0)
+      await turn(s, pawn(7, 4))
+      s.undo()
+      expect(s.game).toBe(start)
+      expect(s.inputEnabled).toBe(true)
+      expect(s.undosLeft).toBe(0)
+    })
+
+    it('goes back at most 3 turns', async () => {
+      const s = vsAi(0)
+      const positions = []
+      for (const move of [pawn(8, 3), pawn(7, 3), pawn(6, 3), pawn(5, 3)]) {
+        positions.push(s.game)
+        await turn(s, move)
+      }
+      for (let i = 0; i < 4; i++) s.undo()
+      expect(s.game).toBe(positions[1])
+    })
+
+    it('cancels a reply the computer is still thinking about', async () => {
+      const s = vsAi(0)
+      const start = s.game
+      s.play(pawn(7, 4))
+      s.undo()
+      await vi.advanceTimersByTimeAsync(DELAY * 2)
+      expect(s.game).toBe(start)
+    })
+
+    it("keeps the computer's opening move when the human moves second", async () => {
+      const s = vsAi(1)
+      await vi.advanceTimersByTimeAsync(DELAY)
+      const opened = s.game
+      s.undo()
+      expect(s.game).toBe(opened)
+      await turn(s, pawn(0, 3))
+      s.undo()
+      expect(s.game).toBe(opened)
+    })
+
+    it('is not offered in a two player game', () => {
+      const s = session()
+      s.start({ mode: '2p' })
+      s.play(pawn(7, 4))
+      expect(s.undosLeft).toBe(0)
+      s.undo()
+      expect(s.game!.pawns[0]).toEqual({ row: 7, col: 4 })
+    })
+  })
 })

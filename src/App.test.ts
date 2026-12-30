@@ -50,6 +50,28 @@ describe('App', () => {
     expect(screen.getByLabelText('Cell e2, Computer')).toBeTruthy()
   })
 
+  it('undoes a turn against the computer only', async () => {
+    vi.useFakeTimers()
+    render(App, { props: { session: new Session(100), analyse } })
+    await click('Against the computer', 'radio')
+    await click(/^Runner/, 'radio')
+    await click('Start')
+    const undo = () => screen.getByRole('button', { name: 'Undo' }) as HTMLButtonElement
+    expect(undo().disabled).toBe(true)
+
+    await move('e2')
+    await vi.advanceTimersByTimeAsync(100)
+    await click('Undo')
+    expect(screen.getByLabelText('Cell e1, You')).toBeTruthy()
+    expect(screen.getByLabelText('Cell e9, Computer')).toBeTruthy()
+    expect(undo().disabled).toBe(true)
+
+    await click('New game')
+    await click('2 players', 'radio')
+    await click('Start')
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+  })
+
   it('handicaps the computer, and remembers the choice', async () => {
     render(App, { props: { analyse } })
     await click('Against the computer', 'radio')

@@ -9,12 +9,17 @@ export type Settings =
   /** `aiWalls` is the computer's handicap: it gets the full set if left out. */
   | { mode: 'ai'; humanSide: Player; agent: Agent; aiWalls?: number }
 
+/** How many of the human's turns can be taken back in a row. */
+export const UNDO_LIMIT = 3
+
 /** One screen's worth of play: which game is on, and who moves next. */
 export class Session {
   // Game states are immutable, so they are only ever replaced.
   game = $state.raw<GameState | null>(null)
   settings = $state.raw<Settings>({ mode: 'ai', humanSide: 0, agent: agents[0] })
   error = $state<string | null>(null)
+  /** How many times `undo` can be used right now. Always 0 in a two player game. */
+  undosLeft = $state(0)
 
   /** Bumped whenever the game changes hands, to discard late AI answers. */
   #generation = 0
@@ -50,13 +55,32 @@ export class Session {
     clearTimeout(this.#timer)
     this.game = null
     this.#history = []
+    this.undosLeft = 0
     this.error = null
   }
 
   /** A move made by a human. Ignored if it is illegal or not their turn. */
   play(move: Move): void {
     if (!this.inputEnabled || !isLegal(this.game!, move)) return
+    if (this.settings.mode === 'ai') this.undosLeft = Math.min(this.undosLeft + 1, UNDO_LIMIT)
     this.#advance(this.game!, move)
+  }
+
+  /**
+   * Against the computer: back to before the human's last move, taking the
+   * computer's reply with it. Also works while the computer is still thinking.
+   */
+  undo(): void {
+    const { settings } = this
+    if (settings.mode !== 'ai' || this.undosLeft === 0) return
+    this.#generation++
+    clearTimeout(this.#timer)
+    this.error = null
+    this.undosLeft--
+
+    let previous = this.#history.pop()!
+    while (previous.turn !== settings.humanSide) previous = this.#history.pop()!
+    this.game = previous
   }
 
   #advance(from: GameState, move: Move): void {

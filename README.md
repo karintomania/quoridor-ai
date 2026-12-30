@@ -8,6 +8,9 @@ device, or against the computer.
 If the computer is too strong, give it a handicap on the setup screen: it can start with anywhere from
 3 to 10 walls, while you always have 10.
 
+Against the computer, Undo takes back your last move along with the computer's reply, up to 3 turns
+back.
+
 The Analysis pane, during a game, shows who is ahead (in pawn steps, from a one second search) and
 each player's shortest path, which is also drawn on the board. The "Show analysis" checkbox under the
 board hides both.
