@@ -8,6 +8,8 @@ export interface SearchLimits {
   timeMs?: number
   /** The game's earlier positions, to keep the pawn from pacing back and forth. */
   history?: readonly GameState[]
+  /** A move not to consider, to find the best of the others. */
+  exclude?: Move
 }
 
 export interface SearchResult {
@@ -22,7 +24,7 @@ export interface SearchResult {
 const MAX_DEPTH = 60
 /** A win now. One that takes n more moves scores n less, so sooner is better. */
 export const WIN = 30_000
-const WIN_THRESHOLD = WIN - 1000
+export const WIN_THRESHOLD = WIN - 1000
 const NO_MOVE = -1
 /** Cost of each earlier visit to a square the pawn would step back to. */
 const REVISIT_PENALTY = 100
@@ -72,6 +74,7 @@ function revisitPenalties(state: GameState, history: readonly GameState[] = []):
 class Search {
   readonly #maxDepth: number
   readonly #deadline: number
+  readonly #excluded: MoveCode
   #nodes = 0
   #best: MoveCode = NO_MOVE
   #bestScore = 0
@@ -93,10 +96,11 @@ class Search {
 
   constructor(
     private readonly position: Position,
-    { maxDepth = MAX_DEPTH, timeMs = Infinity }: SearchLimits,
+    { maxDepth = MAX_DEPTH, timeMs = Infinity, exclude }: SearchLimits,
     /** Taken off the score of a move made now, by move. */
     private readonly penalties: ReadonlyMap<MoveCode, number>,
   ) {
+    this.#excluded = exclude ? encodeMove(exclude) : NO_MOVE
     this.#maxDepth = Math.max(1, Math.min(maxDepth, MAX_DEPTH))
     this.#deadline = performance.now() + timeMs
     for (let ply = 0; ply < this.#maxDepth; ply++) {
@@ -158,6 +162,7 @@ class Search {
     let bestMove = NO_MOVE
     for (let i = 0; i < count; i++) {
       const move = takeNext(moves, order, i, count)
+      if (ply === 0 && move === this.#excluded) continue
       if (!position.make(move)) continue
       // The window moves with the penalty, so that pruning stays exact.
       const penalty = ply === 0 ? (this.penalties.get(move) ?? 0) : 0
@@ -185,8 +190,10 @@ class Search {
     this.#keyB[entry] = position.hashB
     this.#scores[entry] = toTable(best, ply)
     this.#replies[entry] = bestMove
-    // The penalties hold only now, not if this position comes up again later on.
-    this.#depths[entry] = ply === 0 && this.penalties.size > 0 ? 0 : depth
+    // The penalties and the excluded move hold only now, not if this position
+    // comes up again later on.
+    const onlyNow = ply === 0 && (this.penalties.size > 0 || this.#excluded !== NO_MOVE)
+    this.#depths[entry] = onlyNow ? 0 : depth
     this.#bounds[entry] = best >= beta ? AT_LEAST : best > startAlpha ? EXACT : AT_MOST
     return best
   }

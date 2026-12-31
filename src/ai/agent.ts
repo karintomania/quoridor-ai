@@ -9,6 +9,6 @@ export interface Agent {
   readonly id: string
   readonly name: string
   /** Shown beside the name when the player picks an opponent. */
-  readonly strength: 'Weak' | 'Strong'
+  readonly strength: 'Weak' | 'Medium' | 'Strong'
   chooseMove(state: GameState, history?: readonly GameState[]): Promise<Move>
 }

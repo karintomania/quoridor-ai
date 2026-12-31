@@ -5,6 +5,9 @@
 A Quoridor board game that runs in the browser and works offline. Play against a friend on one
 device, or against the computer.
 
+For practice against less predictable play, pick the Improviser: it searches like the Strategist,
+but about 20% of the time plays its second choice, as long as that is not much worse.
+
 If the computer is too strong, give it a handicap on the setup screen: it can start with anywhere from
 3 to 10 walls, while you always have 10.
 
@@ -54,7 +57,8 @@ pnpm test:e2e                             # builds, then tests in a browser, off
 
 - `src/engine`: the rules, in plain TypeScript. Game states are immutable.
 - `src/ai`: computer opponents. Runner follows its shortest path; Strategist (`minimax`) searches ahead
-  for a second per move, using alpha-beta pruning.
+  for a second per move, using alpha-beta pruning; Improviser is the same search, not always playing
+  the best move.
 - `src/ui`: Svelte components and the turn flow (`session.svelte.ts`).
 - `e2e`: browser tests.
 
@@ -66,7 +70,7 @@ pnpm test:e2e                             # builds, then tests in a browser, off
    export const myAgent: Agent = {
      id: 'my-agent',
      name: 'My agent',
-     strength: 'Weak', // or 'Strong'; shown in the opponent picker
+     strength: 'Weak', // or 'Medium' or 'Strong'; shown in the opponent picker
      async chooseMove(state) {
        return legalMoves(state)[0]
      },
